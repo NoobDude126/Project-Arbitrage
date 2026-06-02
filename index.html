@@ -51,7 +51,7 @@
     </div>
 
     <script>
-        // Connects to the specific Firebase link you provided earlier
+        // Connects to the specific Firebase link
         const FIREBASE_URL = "https://project-arbitrage-4ae2a-default-rtdb.asia-southeast1.firebasedatabase.app/live_status.json";
         
         async function updateDashboard() {
@@ -60,14 +60,12 @@
                 let data = await res.json();
                 if(!data) return;
 
-                // Format and push data into the HTML
                 document.getElementById('ui-price').innerText = '$' + data.live_price.toFixed(4);
                 document.getElementById('ui-profit').innerText = '$' + data.profit.toFixed(2);
                 document.getElementById('ui-cost').innerText = '$' + data.daily_cost.toFixed(2);
                 document.getElementById('ui-payable').innerText = data.payable.toFixed(4);
                 document.getElementById('ui-withdraw').innerText = data.withdraw.toFixed(2) + ' PRL';
 
-                // Trigger Red Alert if price drops
                 if(data.alert) {
                     document.getElementById('banner-safe').classList.add('hidden');
                     document.getElementById('banner-alert').classList.remove('hidden');
@@ -80,7 +78,6 @@
             }
         }
         
-        // Fetch data instantly, then loop every 5 seconds
         updateDashboard();
         setInterval(updateDashboard, 5000);
     </script>
