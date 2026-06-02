@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pearl Command</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="theme-color" content="#111827">
+</head>
+<body class="bg-gray-900 text-white font-sans p-4 antialiased">
+    <div class="max-w-md mx-auto mt-4">
+        
+        <div id="banner-safe" class="bg-green-500/20 text-green-400 border border-green-500/50 text-center p-3 font-bold rounded-xl mb-6 shadow-lg backdrop-blur-sm transition-all duration-300">
+            ⚡ OPTIMAL ARBITRAGE MARGINS
+        </div>
+        <div id="banner-alert" class="hidden bg-red-600/90 text-white border border-red-400 text-center p-3 font-bold rounded-xl mb-6 shadow-[0_0_15px_rgba(220,38,38,0.6)] animate-pulse transition-all duration-300">
+            ⚠️ HARDWARE EMERGENCY: BELOW FLOOR
+        </div>
+
+        <div class="bg-gray-800 rounded-3xl p-6 mb-6 shadow-xl border border-gray-700/50">
+            <h2 class="text-gray-400 text-sm font-semibold uppercase tracking-wider mb-1">Live Pearl Price</h2>
+            <div class="flex items-baseline gap-2">
+                <span class="text-5xl font-black tracking-tight" id="ui-price">$0.00</span>
+                <span class="text-gray-400 font-medium">USD</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="bg-gray-800 rounded-2xl p-5 border border-gray-700/50">
+                <h3 class="text-gray-400 text-xs font-bold uppercase mb-1">Pure Profit</h3>
+                <span class="text-2xl font-bold text-green-400" id="ui-profit">$0.00</span>
+            </div>
+            <div class="bg-gray-800 rounded-2xl p-5 border border-gray-700/50">
+                <h3 class="text-gray-400 text-xs font-bold uppercase mb-1">Daily Cost</h3>
+                <span class="text-2xl font-bold text-red-400" id="ui-cost">$0.00</span>
+            </div>
+            <div class="bg-gray-800 rounded-2xl p-5 border border-gray-700/50">
+                <h3 class="text-gray-400 text-xs font-bold uppercase mb-1">Pool Payable</h3>
+                <span class="text-2xl font-bold text-white" id="ui-payable">0.0000</span>
+            </div>
+            <div class="bg-gray-800 rounded-2xl p-5 border border-blue-900/50 bg-gradient-to-br from-gray-800 to-blue-900/20">
+                <h3 class="text-blue-300 text-xs font-bold uppercase mb-1">Withdraw to Cover</h3>
+                <span class="text-2xl font-bold text-blue-400" id="ui-withdraw">0.00</span>
+            </div>
+        </div>
+        
+        <p class="text-center text-xs text-gray-500 font-medium mt-8 flex items-center justify-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span> Live sync active
+        </p>
+    </div>
+
+    <script>
+        // Connects to the specific Firebase link you provided earlier
+        const FIREBASE_URL = "https://project-arbitrage-4ae2a-default-rtdb.asia-southeast1.firebasedatabase.app/live_status.json";
+        
+        async function updateDashboard() {
+            try {
+                let res = await fetch(FIREBASE_URL);
+                let data = await res.json();
+                if(!data) return;
+
+                // Format and push data into the HTML
+                document.getElementById('ui-price').innerText = '$' + data.live_price.toFixed(4);
+                document.getElementById('ui-profit').innerText = '$' + data.profit.toFixed(2);
+                document.getElementById('ui-cost').innerText = '$' + data.daily_cost.toFixed(2);
+                document.getElementById('ui-payable').innerText = data.payable.toFixed(4);
+                document.getElementById('ui-withdraw').innerText = data.withdraw.toFixed(2) + ' PRL';
+
+                // Trigger Red Alert if price drops
+                if(data.alert) {
+                    document.getElementById('banner-safe').classList.add('hidden');
+                    document.getElementById('banner-alert').classList.remove('hidden');
+                } else {
+                    document.getElementById('banner-safe').classList.remove('hidden');
+                    document.getElementById('banner-alert').classList.add('hidden');
+                }
+            } catch (e) {
+                console.error("Sync error:", e);
+            }
+        }
+        
+        // Fetch data instantly, then loop every 5 seconds
+        updateDashboard();
+        setInterval(updateDashboard, 5000);
+    </script>
+</body>
+</html>
